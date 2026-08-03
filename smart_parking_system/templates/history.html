@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Booking History - Smart Parking System{% endblock %}
+{% block content %}
+<h2>Booking History</h2>
+
+{% if bookings %}
+<table class="data-table full-width">
+    <thead>
+        <tr>
+            <th>Vehicle</th>
+            <th>Slot</th>
+            <th>Check-in</th>
+            <th>Check-out</th>
+            <th>Fee (Rs.)</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for b in bookings %}
+        <tr>
+            <td>{{ b.vehicle.plate_number }}</td>
+            <td>{{ b.slot.slot_number }}</td>
+            <td>{{ b.check_in_dt.strftime('%d %b %Y, %H:%M') }}</td>
+            <td>{{ b.check_out_dt.strftime('%d %b %Y, %H:%M') if b.check_out_time else '—' }}</td>
+            <td>{{ b.fee if b.fee is not none else '—' }}</td>
+            <td>
+                <span class="badge badge-{{ 'active' if b.status == 'active' else 'completed' }}">
+                    {{ b.status|capitalize }}
+                </span>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="empty-text">No bookings yet. <a href="{{ url_for('book_slot') }}">Book a slot now</a>.</p>
+{% endif %}
+{% endblock %}

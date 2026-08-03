@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Smart Parking System{% endblock %}
+{% block content %}
+<h2>Dashboard</h2>
+
+<div class="stats-row">
+    <div class="stat-card">
+        <h3>{{ total_slots }}</h3>
+        <p>Total Slots</p>
+    </div>
+    <div class="stat-card">
+        <h3>{{ available_slots }}</h3>
+        <p>Available Slots</p>
+    </div>
+    <div class="stat-card">
+        <h3>{{ vehicles|length }}</h3>
+        <p>Your Vehicles</p>
+    </div>
+    <div class="stat-card">
+        <h3>{{ active_bookings|length }}</h3>
+        <p>Active Bookings</p>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <div class="card">
+        <h3>Your Vehicles</h3>
+        {% if vehicles %}
+        <table class="data-table">
+            <thead><tr><th>Plate Number</th><th>Type</th><th>Action</th></tr></thead>
+            <tbody>
+            {% for v in vehicles %}
+                <tr>
+                    <td>{{ v.plate_number }}</td>
+                    <td>{{ v.vehicle_type|capitalize }}</td>
+                    <td>
+                        <form method="POST" action="{{ url_for('delete_vehicle', vehicle_id=v.id) }}" onsubmit="return confirm('Remove this vehicle?');">
+                            <button type="submit" class="btn-small btn-danger">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="empty-text">No vehicles added yet.</p>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('add_vehicle') }}" class="inline-form">
+            <input type="text" name="plate_number" placeholder="Plate Number" required>
+            <select name="vehicle_type" required>
+                <option value="">Type</option>
+                <option value="bike">Bike</option>
+                <option value="car">Car</option>
+                <option value="truck">Truck</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Add Vehicle</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Active Bookings</h3>
+        {% if active_bookings %}
+        <table class="data-table">
+            <thead><tr><th>Vehicle</th><th>Slot</th><th>Check-in</th><th>Action</th></tr></thead>
+            <tbody>
+            {% for b in active_bookings %}
+                <tr>
+                    <td>{{ b.vehicle.plate_number }}</td>
+                    <td>{{ b.slot.slot_number }}</td>
+                    <td>{{ b.check_in_dt.strftime('%d %b, %H:%M') }}</td>
+                    <td>
+                        <form method="POST" action="{{ url_for('checkout', booking_id=b.id) }}" onsubmit="return confirm('Check out this vehicle?');">
+                            <button type="submit" class="btn-small btn-primary">Check Out</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="empty-text">No active bookings.</p>
+        {% endif %}
+        <a href="{{ url_for('book_slot') }}" class="btn btn-primary">+ Book a Slot</a>
+    </div>
+</div>
+{% endblock %}

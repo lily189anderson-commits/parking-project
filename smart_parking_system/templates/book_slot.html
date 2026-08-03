@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Book a Slot - Smart Parking System{% endblock %}
+{% block content %}
+<h2>Book a Parking Slot (Check-in)</h2>
+
+{% if not vehicles %}
+    <p class="empty-text">You need to add a vehicle first from the <a href="{{ url_for('dashboard') }}">Dashboard</a>.</p>
+{% else %}
+<div class="form-card">
+    <form method="POST" action="{{ url_for('book_slot') }}">
+        <div class="form-group">
+            <label for="vehicle_id">Select Vehicle</label>
+            <select id="vehicle_id" name="vehicle_id" required>
+                <option value="">-- choose vehicle --</option>
+                {% for v in vehicles %}
+                <option value="{{ v.id }}">{{ v.plate_number }} ({{ v.vehicle_type|capitalize }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Check In & Book Slot</button>
+    </form>
+</div>
+{% endif %}
+
+<h3>Available Slots ({{ available_slots|length }})</h3>
+<div class="slot-grid">
+    {% for slot in available_slots %}
+    <div class="slot-box slot-{{ slot.slot_type }}">
+        <strong>{{ slot.slot_number }}</strong>
+        <span>{{ slot.slot_type|capitalize }}</span>
+    </div>
+    {% else %}
+    <p class="empty-text">No slots currently available.</p>
+    {% endfor %}
+</div>
+{% endblock %}
